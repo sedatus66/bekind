@@ -1,95 +1,35 @@
-# ADA AI Agent — V1
+# ADA Studio — Zero-Budget Edition
 
-Private research and project assistant for Be Kind To Robots / ADA Project.
+A private planning workspace for Be Kind To Robots / ADA Project. This edition intentionally makes no paid AI API calls.
 
-## Architecture
+## What works now
+- Project overview and operating principles.
+- Local task list with completion and deletion.
+- Local research notebook for source notes and questions.
+- Prompt desk that prepares reusable prompts for the user's existing ChatGPT session.
+- No API key, D1 database, model billing, email sending, publishing, or automatic external actions.
 
-- Cloudflare Workers + Workers Static Assets: private dashboard and API.
-- Cloudflare Access: identity-aware login gate in front of the Worker.
-- Cloudflare D1: conversation and message storage.
-- OpenAI Responses API: model responses. The API key remains server-side.
-- Human approval: V1 drafts and recommends; it does not send email, publish content, or modify the public website.
+## Important limits
+- Tasks and notes are stored in browser localStorage on the current device. They are not synced to a server and may be lost if browser site data is cleared.
+- The prompt desk copies text only. It does not invoke an AI model.
+- This is a prototype, not a production-secured private service. Before deployment to a public URL, configure Cloudflare Access to allow only the founder's verified email. Do not rely on an unprotected URL.
+- The existing public website at the repository root is not modified by this project.
 
-## Repository safety
-
-This project lives in `ada-agent/` and is isolated from the existing public website. Do not move or rewrite the current root-level website files as part of this setup.
-
-## 1. Install
-
+## Run locally
 From this directory:
-
 ```bash
 npm install
-npx wrangler login
-```
-
-## 2. Create D1
-
-```bash
-npx wrangler d1 create ada-agent-db
-```
-
-Copy the returned database ID into `wrangler.jsonc`, replacing `REPLACE_WITH_D1_DATABASE_ID`.
-
-Apply the migration:
-
-```bash
-npm run db:migrate:remote
-```
-
-For local development, use `npm run db:migrate:local`.
-
-## 3. Configure server-side secrets
-
-```bash
-npx wrangler secret put OPENAI_API_KEY
-npx wrangler secret put ADMIN_EMAIL
-npx wrangler secret put OPENAI_MODEL
-```
-
-Set `OPENAI_MODEL` to a model available to the OpenAI API project. The default in code is `gpt-6.3-astra`; change it if that model is not enabled for the API account.
-
-Never put API keys in HTML, JavaScript shipped to the browser, GitHub, or `wrangler.jsonc`.
-
-## 4. Protect the Worker with Cloudflare Access
-
-Before deploying to a public hostname:
-
-1. Deploy only to a test Worker first.
-2. In Cloudflare Zero Trust, create an Access application for this Worker.
-3. Add an Allow policy for the founder's exact verified email address.
-4. Protect the Worker itself (including preview URLs), not just a link in the dashboard.
-5. Confirm that unauthenticated requests cannot reach the dashboard or API.
-6. Keep `ADMIN_EMAIL` equal to the same verified email address.
-
-The application also checks the Access identity header against `ADMIN_EMAIL`. The Worker must remain behind Cloudflare Access; do not expose an unprotected alternate route or hostname.
-
-## 5. Local development and deployment
-
-```bash
 npm run dev
-npm run typecheck
-npm run deploy
 ```
 
-Use the Cloudflare dashboard to verify Access protection and D1 binding before sharing the URL.
+## Deploy to Cloudflare Workers (free plan, subject to Cloudflare plan limits)
+1. Create/sign in to a Cloudflare account.
+2. From this directory run `npx wrangler login`.
+3. Configure Cloudflare Access for the Worker hostname before sharing it; allow only the founder's verified email.
+4. Deploy with `npm run deploy`.
+5. For an additional Worker-side identity check, set the optional `ADMIN_EMAIL` Worker variable to the same email used by the Access policy.
 
-## API
+No OpenAI API key or paid model account is required for this edition.
 
-- `GET /api/health` — protected health check.
-- `GET /api/me` — authenticated founder identity.
-- `POST /api/chat` — send a message and receive an assistant response.
-
-## Data handling
-
-- The app stores conversation messages in D1.
-- Requests use the OpenAI Responses API with `store: false`.
-- The app sends the last 12 messages of the current conversation as context.
-- No email sending, public publishing, automatic outreach, or website editing is enabled in V1.
-
-## Next increments
-
-1. Conversation list and project knowledge library.
-2. Research workspace with source tracking.
-3. Outreach drafting queue with explicit approval.
-4. Activity log and configurable retention/deletion controls.
+## Upgrade path
+An AI model connection, D1 cloud storage, research integrations and outreach workflow can be added later, only with explicit approval and a defined budget. Human approval remains mandatory for external actions.

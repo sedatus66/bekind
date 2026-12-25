@@ -1,19 +1,15 @@
 {
-  "name": "ada-ai-agent",
-  "private": true,
+  "name": "ada-studio-zero-budget",
   "version": "0.1.0",
-  "description": "Private Be Kind To Robots / ADA Project research assistant",
+  "private": true,
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "db:create": "wrangler d1 create ada-agent-db",
-    "db:migrate:local": "wrangler d1 migrations apply ada-agent-db --local",
-    "db:migrate:remote": "wrangler d1 migrations apply ada-agent-db --remote",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20261225.0",
     "typescript": "^5.9.3",
-    "wrangler": "^4.54.0"
+    "wrangler": "^4.50.0"
   }
 }

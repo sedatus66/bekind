@@ -12,15 +12,13 @@ function json(data: unknown, status = 200): Response {
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const url = new URL(request.url);
-    // The workspace is intentionally API-free in the zero-budget edition.
-    // If ADMIN_EMAIL is configured, require a matching Cloudflare Access identity.
-    if (env.ADMIN_EMAIL) {
-      const identity = request.headers.get("Cf-Access-Authenticated-User-Email")?.trim().toLowerCase();
-      if (!identity || identity !== env.ADMIN_EMAIL.trim().toLowerCase()) {
-        return json({ error: "Access denied. Sign in through the authorized Cloudflare Access account." }, 403);
-      }
+    const allowed = env.ADMIN_EMAIL?.trim().toLowerCase();
+    if (!allowed) return json({ error: "ADA is not configured. Set ADMIN_EMAIL and protect this Worker with Cloudflare Access before use." }, 503);
+    const identity = request.headers.get("Cf-Access-Authenticated-User-Email")?.trim().toLowerCase();
+    if (!identity || identity !== allowed) {
+      return json({ error: "Access denied. Sign in through the authorized Cloudflare Access account." }, 403);
     }
+    const url = new URL(request.url);
     if (url.pathname.startsWith("/api/")) {
       return json({ error: "The zero-budget edition does not use an AI API. Use the prompt library with ChatGPT manually." }, 410);
     }
